@@ -202,12 +202,21 @@ display exists in CI), regardless of the dashboard's `headless` default.
 GitHub's own free Actions runners:
 
 1. Push this repo to GitHub (public repo = unlimited free Actions minutes).
-2. Open the repo's **Actions** tab -> **Run load test** -> **Run workflow**,
-   fill in the target URL, authorized domain(s), and session/duration
-   settings, and run it.
+2. Open the repo's **Actions** tab -> **Run load test** -> **Run workflow**
+   -> **Run workflow** again. Nothing to fill in - anyone with write access
+   can trigger it with two clicks.
 3. Watch the run's log for the summary printed at the end, or check your
    site's analytics for the traffic it generated - no report file is
    produced or uploaded.
+
+By default it targets `https://freelancersdev.com` (matching
+`testDefaults` in `src/config/defaults.js`). To point it at a different
+site, duration, or session count **without touching the workflow file**,
+set repo **Variables** (not Secrets - these values aren't sensitive) at
+**Settings -> Secrets and variables -> Actions -> Variables tab -> New
+repository variable**: `TARGET_URL`, `AUTHORIZED_DOMAINS`,
+`SEARCH_KEYWORDS`, `TOTAL_SESSIONS`, `MAX_CONCURRENT_SESSIONS`,
+`TEST_DURATION_SECONDS`. Any left unset keep using the defaults above.
 
 This is job-based, not an always-on server: each run is one bounded test
 that starts when you click the button (or on a `schedule:` cron you add

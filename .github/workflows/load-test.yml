@@ -1,32 +1,11 @@
 name: Run load test
 
+# Plain "Run workflow" button - no form, nothing to fill in. Values come
+# from this repo's Settings -> Secrets and variables -> Actions -> Variables
+# tab (optional); anything not set there falls back to the default on the
+# right of each `||` below, which matches src/config/defaults.js.
 on:
-  workflow_dispatch:
-    inputs:
-      target_url:
-        description: "URL to test (must match authorized_domains)"
-        required: true
-        default: "https://freelancersdev.com"
-      authorized_domains:
-        description: "Comma-separated allowlist (target_url's domain must be in here)"
-        required: true
-        default: "freelancersdev.com"
-      search_keywords:
-        description: "One keyword/site: query per line, blank = auto site: query"
-        required: false
-        default: ""
-      total_sessions:
-        description: "Total Chromium sessions to run"
-        required: true
-        default: "10"
-      max_concurrent_sessions:
-        description: "Max sessions running at once"
-        required: true
-        default: "5"
-      test_duration_seconds:
-        description: "Hard cap on total test duration"
-        required: true
-        default: "300"
+  workflow_dispatch: {}
 
 jobs:
   load-test:
@@ -48,10 +27,10 @@ jobs:
 
       - name: Run load test
         env:
-          TARGET_URL: ${{ inputs.target_url }}
-          AUTHORIZED_DOMAINS: ${{ inputs.authorized_domains }}
-          SEARCH_KEYWORDS: ${{ inputs.search_keywords }}
-          TOTAL_SESSIONS: ${{ inputs.total_sessions }}
-          MAX_CONCURRENT_SESSIONS: ${{ inputs.max_concurrent_sessions }}
-          TEST_DURATION_SECONDS: ${{ inputs.test_duration_seconds }}
+          TARGET_URL: ${{ vars.TARGET_URL || 'https://freelancersdev.com' }}
+          AUTHORIZED_DOMAINS: ${{ vars.AUTHORIZED_DOMAINS || 'freelancersdev.com' }}
+          SEARCH_KEYWORDS: ${{ vars.SEARCH_KEYWORDS || '' }}
+          TOTAL_SESSIONS: ${{ vars.TOTAL_SESSIONS || '10' }}
+          MAX_CONCURRENT_SESSIONS: ${{ vars.MAX_CONCURRENT_SESSIONS || '5' }}
+          TEST_DURATION_SECONDS: ${{ vars.TEST_DURATION_SECONDS || '300' }}
         run: npm run run-test
