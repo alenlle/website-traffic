@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <title>Website Load Tester</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4"></script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <header class="topbar">
+    <h1>Website Load Tester</h1>
+    <span id="connectionStatus" class="pill pill-muted">connecting...</span>
+  </header>
+
+  <main>
+    <section class="panel config-panel">
+      <h2>New Test</h2>
+      <p class="hint">Only domains listed in <code>AUTHORIZED_DOMAINS</code> can be tested: <span id="authorizedDomains">loading...</span></p>
+      <form id="testForm">
+        <div class="field">
+          <label>Target URL</label>
+          <input name="targetUrl" type="url" placeholder="https://example.com" required />
+        </div>
+        <p class="hint">Har keyword ke liye ek alag Chromium khulega; uske andar ek Direct tab + ek tab har search engine ke liye (sabme wahi keyword search hoga) &mdash; search engines: <span id="searchEnginesList">loading...</span> (list badalne ke liye <code>src/config/searchEngines.json</code> edit karo).</p>
+        <div class="field">
+          <label>Search Keywords (ek line = ek keyword, jitne chaho utne daalo)</label>
+          <textarea name="searchKeywords" rows="4" placeholder="site:example.com&#10;my brand name&#10;another keyword"></textarea>
+          <span class="hint">Blank chhodo to khud <code>site:yourdomain.com</code> use hoga. Agar har keyword sirf ek baar chalana hai, Total Sessions ko keywords ki ginti ke barabar rakho.</span>
+        </div>
+        <details class="advanced">
+          <summary>Advanced settings (optional &mdash; defaults kaafi hain shuru karne ke liye)</summary>
+          <div class="field field-checkbox">
+            <label><input type="checkbox" name="headless_visible" checked /> Show Chromium window while testing (uncheck to run hidden/headless)</label>
+          </div>
+          <div class="field">
+            <label>Backlink / Third-party URLs (optional &mdash; link-health check)</label>
+            <textarea name="backlinkUrls" rows="3" placeholder="https://some-directory.com/your-listing&#10;https://a-blog-that-linked-you.com/post"></textarea>
+            <span class="hint">Har URL ek page hai jaha tumhari site ka link hona chahiye. Tool wo page kholega, link dhoondega, click karke tumhari site kholega &mdash; agar link nahi mila to "backlink broken" count ho jaata hai. Ek session me ek backlink URL check hota hai (list cycle hoti hai). Blank chhodo to ye tab bilkul nahi khulega.</span>
+          </div>
+          <div class="grid">
+            <div class="field"><label>Total Sessions</label><input name="totalSessions" type="number" min="1" value="10" /></div>
+            <div class="field"><label>Max Concurrent</label><input name="maxConcurrentSessions" type="number" min="1" value="5" /></div>
+            <div class="field"><label>Ramp-up (s)</label><input name="rampUpSeconds" type="number" min="0" value="30" /></div>
+            <div class="field"><label>Scroll Duration (s)</label><input name="scrollDurationSeconds" type="number" min="0" value="10" /></div>
+            <div class="field"><label>Pages per Session</label><input name="pagesPerSession" type="number" min="1" value="3" /></div>
+            <div class="field"><label>Delay Between Actions (ms)</label><input name="delayBetweenActionsMs" type="number" min="0" value="1000" /></div>
+            <div class="field"><label>Test Duration (s)</label><input name="testDurationSeconds" type="number" min="10" value="300" /></div>
+            <div class="field"><label>Cooldown (s)</label><input name="cooldownSeconds" type="number" min="0" value="15" /></div>
+          </div>
+        </details>
+        <div class="actions">
+          <button type="submit" id="startBtn">Start Test</button>
+          <button type="button" id="stopBtn" class="danger" disabled>Emergency Stop</button>
+        </div>
+      </form>
+    </section>
+
+    <section class="panel">
+      <h2>Live Status</h2>
+      <div class="stat-grid">
+        <div class="stat"><span class="stat-value" id="statSessions">0</span><span class="stat-label">Sessions (done/active/total)</span></div>
+        <div class="stat"><span class="stat-value" id="statVisits">0</span><span class="stat-label">Page Visits (ok/failed)</span></div>
+        <div class="stat"><span class="stat-value" id="statAvgResponse">-</span><span class="stat-label">Avg Response (ms)</span></div>
+        <div class="stat"><span class="stat-value" id="statP95">-</span><span class="stat-label">P95 Response (ms)</span></div>
+        <div class="stat"><span class="stat-value" id="statRps">0</span><span class="stat-label">Requests/sec</span></div>
+        <div class="stat"><span class="stat-value" id="statErrorRate">0%</span><span class="stat-label">Error Rate</span></div>
+        <div class="stat"><span class="stat-value" id="statCpu">-</span><span class="stat-label">Server CPU %</span></div>
+        <div class="stat"><span class="stat-value" id="statRam">-</span><span class="stat-label">Server RAM %</span></div>
+      </div>
+      <div class="simple-summary">
+        <strong>Poora completed (tab type ke hisaab se):</strong>
+        <span id="scenarioSummary">-</span>
+      </div>
+      <div class="simple-summary" id="backlinkSummaryBlock" style="display:none">
+        <strong>Backlink link-health:</strong>
+        <span id="backlinkSummary">-</span>
+      </div>
+      <canvas id="responseChart" height="100"></canvas>
+      <canvas id="resourceChart" height="100"></canvas>
+    </section>
+
+    <section class="panel">
+      <h2>Past Test Runs</h2>
+      <table id="runsTable">
+        <thead><tr><th>Started</th><th>Target</th><th>Status</th><th>Exports</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </section>
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,21 @@
+[
+  {
+    "name": "google",
+    "enabled": true,
+    "url": "https://www.google.com",
+    "box": "input[name=\"q\"], textarea[name=\"q\"]"
+  },
+  {
+    "name": "bing",
+    "enabled": true,
+    "url": "https://www.bing.com",
+    "box": "input[name=\"q\"], textarea[name=\"q\"]",
+    "doubleEnter": true
+  },
+  {
+    "name": "duckduckgo",
+    "enabled": true,
+    "url": "https://duckduckgo.com",
+    "box": "input[name=\"q\"], textarea[name=\"q\"]"
+  }
+]
